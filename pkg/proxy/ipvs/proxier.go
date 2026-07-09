@@ -1446,7 +1446,9 @@ func (proxier *Proxier) syncProxyRules() {
 						continue
 					}
 					if lp.Protocol == "udp" {
-						conntrack.ClearEntriesForPort(proxier.exec, lp.Port, isIPv6, v1.ProtocolUDP)
+						if err := conntrack.ClearEntriesForPort(proxier.exec, lp.Port, isIPv6, v1.ProtocolUDP); err != nil {
+							klog.Errorf("Failed to clear udp conntrack for port %d, error: %v", lp.Port, err)
+						}
 					}
 					replacementPortsMap[lp] = socket
 				} // We're holding the port, so it's OK to install ipvs rules.

@@ -3,6 +3,7 @@ package(default_visibility = ["//visibility:public"])
 load(
     "@io_bazel_rules_go//go:def.bzl",
     "go_library",
+    "go_test",
 )
 
 go_library(
@@ -18,6 +19,16 @@ go_library(
         "//vendor/github.com/fsnotify/fsnotify:go_default_library",
         "//vendor/github.com/spf13/afero:go_default_library",
     ],
+)
+
+go_test(
+    name = "go_default_test",
+    srcs = [
+        "filesystem_test.go",
+        "watcher_test.go",
+    ],
+    embed = [":go_default_library"],
+    deps = ["//vendor/github.com/fsnotify/fsnotify:go_default_library"],
 )
 
 filegroup(

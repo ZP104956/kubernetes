@@ -31,15 +31,8 @@ import (
 	_ "k8s.io/kubernetes/pkg/apis/batch/install"
 	api "k8s.io/kubernetes/pkg/apis/core"
 	"k8s.io/kubernetes/pkg/features"
+	utilpointer "k8s.io/utils/pointer"
 )
-
-func newBool(a bool) *bool {
-	return &a
-}
-
-func newInt32(i int32) *int32 {
-	return &i
-}
 
 func TestJobStrategy(t *testing.T) {
 	ttlEnabled := utilfeature.DefaultFeatureGate.Enabled(features.TTLAfterFinished)
@@ -72,8 +65,8 @@ func TestJobStrategy(t *testing.T) {
 		Spec: batch.JobSpec{
 			Selector:                validSelector,
 			Template:                validPodTemplateSpec,
-			TTLSecondsAfterFinished: newInt32(0), // Set TTL
-			ManualSelector:          newBool(true),
+			TTLSecondsAfterFinished: utilpointer.Int32Ptr(0), // Set TTL
+			ManualSelector:          utilpointer.BoolPtr(true),
 		},
 		Status: batch.JobStatus{
 			Active: 11,
@@ -102,7 +95,7 @@ func TestJobStrategy(t *testing.T) {
 		ObjectMeta: metav1.ObjectMeta{Name: "bar", ResourceVersion: "4"},
 		Spec: batch.JobSpec{
 			Parallelism:             &parallelism,
-			TTLSecondsAfterFinished: newInt32(1), // Update TTL
+			TTLSecondsAfterFinished: utilpointer.Int32Ptr(1), // Update TTL
 		},
 		Status: batch.JobStatus{
 			Active: 11,
@@ -123,8 +116,8 @@ func TestJobStrategy(t *testing.T) {
 	}
 
 	// set TTLSecondsAfterFinished on both old and new jobs
-	job.Spec.TTLSecondsAfterFinished = newInt32(1)
-	updatedJob.Spec.TTLSecondsAfterFinished = newInt32(2)
+	job.Spec.TTLSecondsAfterFinished = utilpointer.Int32Ptr(1)
+	updatedJob.Spec.TTLSecondsAfterFinished = utilpointer.Int32Ptr(2)
 
 	// Existing TTLSecondsAfterFinished should be preserved when feature is on
 	defer featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.TTLAfterFinished, true)()

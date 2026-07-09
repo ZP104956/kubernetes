@@ -328,7 +328,9 @@ func (proxier *Proxier) shutdown() {
 	defer proxier.mu.Unlock()
 
 	for serviceName, info := range proxier.serviceMap {
-		proxier.stopProxy(serviceName, info)
+		if err := proxier.stopProxy(serviceName, info); err != nil {
+			klog.Errorf("Failed to stop proxy for %q: %v", serviceName, err)
+		}
 	}
 	proxier.cleanupStaleStickySessions()
 	close(proxier.stopChan)
@@ -540,7 +542,9 @@ func (proxier *Proxier) mergeService(service *v1.Service) sets.String {
 		if err := proxier.openPortal(serviceName, info); err != nil {
 			klog.Errorf("Failed to open portal for %q: %v", serviceName, err)
 		}
-		proxier.loadBalancer.NewService(serviceName, info.sessionAffinityType, info.stickyMaxAgeSeconds)
+		if err := proxier.loadBalancer.NewService(serviceName, info.sessionAffinityType, info.stickyMaxAgeSeconds); err != nil {
+			klog.Errorf("Failed to register service %q with load balancer: %v", serviceName, err)
+		}
 	}
 
 	return existingPorts

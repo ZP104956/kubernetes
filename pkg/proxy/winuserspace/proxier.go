@@ -347,7 +347,9 @@ func (proxier *Proxier) mergeService(service *v1.Service) map[ServicePortPortalN
 			if service.Spec.SessionAffinity == v1.ServiceAffinityClientIP {
 				timeoutSeconds = int(*service.Spec.SessionAffinityConfig.ClientIP.TimeoutSeconds)
 			}
-			proxier.loadBalancer.NewService(servicePortName, service.Spec.SessionAffinity, timeoutSeconds)
+			if err := proxier.loadBalancer.NewService(servicePortName, service.Spec.SessionAffinity, timeoutSeconds); err != nil {
+				klog.Errorf("Failed to register service %q with load balancer: %v", servicePortName, err)
+			}
 		}
 	}
 
